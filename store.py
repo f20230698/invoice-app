@@ -5,7 +5,7 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from engine import before_tax, load_csv
+from engine import before_tax, billed_so_far, load_csv
 
 DB = Path(__file__).parent / "runs.db"
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -21,19 +21,24 @@ def connect():
     con.execute("""CREATE TABLE IF NOT EXISTS runs (
         id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT, file TEXT, source TEXT,
         invoice TEXT, checks TEXT, decision TEXT, reasons TEXT, questions TEXT,
-        vendor_id TEXT, po_number TEXT, status TEXT, reviewer TEXT, note TEXT, reviewed TEXT)""")
+        vendor_id TEXT, po_number TEXT, status TEXT, reviewer TEXT, note TEXT, reviewed TEXT, picture BLOB, billed_before REAL)""")
+    have = [c["name"] for c in con.execute("PRAGMA table_info(runs)")]
+    for column, kind in (("picture", "BLOB"), ("billed_before", "REAL")):   # upgrade an older database
+        if column not in have:
+            con.execute(f"ALTER TABLE runs ADD COLUMN {column} {kind}")
     return con
 
 
-def save(file, source, invoice, checks, final):
+def save(file, source, invoice, checks, final, picture=None):
+    billed = billed_so_far(final["po_number"], history()) if final["po_number"] else 0
     with closing(connect()) as con, con:
         cur = con.execute(
-            "INSERT INTO runs (created,file,source,invoice,checks,decision,reasons,questions,vendor_id,po_number,status)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO runs (created,file,source,invoice,checks,decision,reasons,questions,vendor_id,po_number,status,picture,billed_before)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (now(), file, source, json.dumps(invoice), json.dumps(checks), final["decision"],
              json.dumps(final["reasons"]), json.dumps(final["questions"]), final["vendor_id"],
              final["po_number"],
-             {"Approve": "Approved", "Reject": "Rejected"}.get(final["decision"], "Waiting for review")))
+             {"Approve": "Approved", "Reject": "Rejected"}.get(final["decision"], "Waiting for review"), picture, billed))
         return cur.lastrowid
 
 

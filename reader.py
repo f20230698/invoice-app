@@ -55,6 +55,17 @@ def open_pdf(data):
     return pages, len(text.strip()) < 20
 
 
+def picture(data):
+    """First page as an image, so a person can compare it with what was read."""
+    try:
+        import pypdfium2
+        out = io.BytesIO()
+        pypdfium2.PdfDocument(data)[0].render(scale=1.6).to_pil().convert("RGB").save(out, "PNG")
+        return out.getvalue()
+    except Exception:
+        return None
+
+
 def read_invoice(data, api_key):
     from google import genai
     client = genai.Client(api_key=api_key)   # keep this in a variable, or it closes too early
