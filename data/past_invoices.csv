@@ -1,0 +1,4 @@
+invoice_number,vendor_id,po_number,invoice_date,amount_before_tax,total
+BP-310,V002,PO-1051,2026-11-20,120000,141600
+INV-881,V003,PO-1060,2026-12-10,75000,88500
+GL-2207,V006,PO-1095,2026-12-01,22000,25960

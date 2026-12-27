@@ -1,0 +1,8 @@
+po_number,vendor_id,description,quantity,unit_price,amount_before_tax
+PO-1042,V001,Ergonomic office chairs,50,4000,200000
+PO-1051,V002,Corrugated shipping boxes,1000,200,200000
+PO-1060,V003,Monthly IT support,12,12500,150000
+PO-1073,V004,Freight Pune to Hyderabad,8,18500,148000
+PO-1074,V004,Warehouse handling charges,20,2500,50000
+PO-1088,V005,Printed product brochures,5000,14,70000
+PO-1095,V006,Monthly pantry supplies,3,22000,66000

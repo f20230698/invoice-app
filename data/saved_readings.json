@@ -1,0 +1,128 @@
+{
+ "9d9735359345a8adc4055b463a647a9fc6ba2be4f9e09a9adc3cfdb43d9abf6b": {
+  "vendor_name": "Sharma Office Supplies",
+  "vendor_gstin": "27AAAFS1111A1Z1",
+  "invoice_number": "SOS-2041",
+  "invoice_date": "2026-12-18",
+  "po_number": "PO-1042",
+  "currency": "INR",
+  "line_items": [
+   {
+    "description": "Ergonomic office chairs",
+    "quantity": 50.0,
+    "unit_price": 4000.0,
+    "amount": 200000.0
+   }
+  ],
+  "subtotal": 200000.0,
+  "tax": 36000.0,
+  "total": 236000.0,
+  "bank_account": "100200300401",
+  "ifsc": "TEST0000001"
+ },
+ "35014b06fc518e6118e0cf374e1db609e2273123840cf3f24943cc23095a3f9c": {
+  "vendor_name": "Bharat Packaging Works",
+  "vendor_gstin": "24AAAFB2222B1Z2",
+  "invoice_number": "BP-347",
+  "invoice_date": "2026-12-19",
+  "po_number": "PO-1051",
+  "currency": "INR",
+  "line_items": [
+   {
+    "description": "Corrugated shipping boxes",
+    "quantity": 500.0,
+    "unit_price": 200.0,
+    "amount": 100000.0
+   }
+  ],
+  "subtotal": 100000.0,
+  "tax": 18000.0,
+  "total": 118000.0,
+  "bank_account": "100200300402",
+  "ifsc": "TEST0000002"
+ },
+ "0af07f160b37d4dab35a74105d8cb092687d4d231dc5a85a49914ccbb0d6b767": {
+  "vendor_name": "Zenith IT Support",
+  "vendor_gstin": "29AAAFZ3333C1Z3",
+  "invoice_number": "INV-0881",
+  "invoice_date": "2026-12-12",
+  "po_number": "PO-1060",
+  "currency": "INR",
+  "line_items": [
+   {
+    "description": "IT support, 6 months",
+    "quantity": 6.0,
+    "unit_price": 12500.0,
+    "amount": 75000.0
+   }
+  ],
+  "subtotal": 75000.0,
+  "tax": 13500.0,
+  "total": 88500.0,
+  "bank_account": "100200300403",
+  "ifsc": "TEST0000003"
+ },
+ "9d05c58d56a20173b4462fb0f1f32f4e7073941a2094db62f09b70b290f584fe": {
+  "vendor_name": "Deccan Road Freight",
+  "vendor_gstin": "36AAAFD4444D1Z4",
+  "invoice_number": "DRF/26/118",
+  "invoice_date": "2026-12-16",
+  "po_number": null,
+  "currency": "INR",
+  "line_items": [
+   {
+    "description": "Road freight, Pune to Hyderabad",
+    "quantity": 8.0,
+    "unit_price": 18500.0,
+    "amount": 148000.0
+   }
+  ],
+  "subtotal": 148000.0,
+  "tax": 26640.0,
+  "total": 174640.0,
+  "bank_account": "100200300404",
+  "ifsc": "TEST0000004"
+ },
+ "5a63e711d61bfb9d8ea2617806e1ce150f657690367d8b9ff621e1b8c77d0f7a": {
+  "vendor_name": "Nova Print Studio",
+  "vendor_gstin": "07AAAFN5555E1Z5",
+  "invoice_number": "NPS-590",
+  "invoice_date": "2026-12-20",
+  "po_number": "PO-1088",
+  "currency": "INR",
+  "line_items": [
+   {
+    "description": "Printed product brochures",
+    "quantity": 5000.0,
+    "unit_price": 14.0,
+    "amount": 70000.0
+   }
+  ],
+  "subtotal": 70000.0,
+  "tax": 12600.0,
+  "total": 82600.0,
+  "bank_account": "999888777666",
+  "ifsc": "TEST0000005"
+ },
+ "52a7e972a2730bbc69d79179fbde3c50bbb2c0b3b3c4ce2f911a307e9ece4986": {
+  "vendor_name": "Greenleaf Pantry Co",
+  "vendor_gstin": "27AAAFG6666F1Z6",
+  "invoice_number": "GL-2207",
+  "invoice_date": "2026-12-01",
+  "po_number": "PO-1095",
+  "currency": "INR",
+  "line_items": [
+   {
+    "description": "Monthly pantry supplies",
+    "quantity": 1.0,
+    "unit_price": 22000.0,
+    "amount": 22000.0
+   }
+  ],
+  "subtotal": 22000.0,
+  "tax": 3960.0,
+  "total": 25960.0,
+  "bank_account": "100200300406",
+  "ifsc": "TEST0000006"
+ }
+}
