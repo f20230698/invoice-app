@@ -10,6 +10,7 @@ import reader
 import store
 
 st.set_page_config(page_title="Invoice Desk", page_icon=":material/receipt_long:", layout="wide")
+LOGO = Path(__file__).parent / "zamp_logo.png"
 SAMPLES = Path(__file__).parent / "sample_invoices"
 PAUSE = 0.6   # short pause so people can follow each check on screen
 PAGES = ["Process an invoice", "Review queue", "Dashboard"]
@@ -21,27 +22,75 @@ TONE = {"Approve": "Pass", "Needs review": "Review", "Reject": "Reject"}
 
 st.markdown("""<style>
 .block-container {padding-top: 2.2rem; max-width: 1240px;}
-.track {display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 4px 0 12px;}
-.track div {border: 1px solid #d9e0e8; border-top-width: 4px; border-radius: 8px; padding: 10px 12px; background: #fff;}
-.track b {display: block; font-size: 15px;}
-.track span {font-size: 13px; color: #56657a;}
-.track .Pass {border-top-color: #2e7d4f;} .track .Pass span {color: #22633d;}
-.track .Review {border-color: #c98a12; background: #fff8e8;} .track .Review span {color: #7c5200;}
-.track .Reject, .track .Stop {border-color: #b3372f; background: #fdf0ef;} .track .Reject span, .track .Stop span {color: #942a23;}
-.track .run {border-color: #1d4e89; background: #eef4fb;} .track .run span {color: #1d4e89;}
+/* light-dark(a, b): a is used in the light theme, b in the dark theme */
+.track {display: flex; margin: 14px 0 22px;}
+.track .step {flex: 1; position: relative; text-align: center; font-size: 14px;}
+.track .step::before {content: ""; position: absolute; top: 14px; right: 50%; width: 100%; height: 2px;
+    background: light-dark(#d9e0e8, #344252);}
+.track .step:first-child::before {display: none;}
+.track .Pass::before, .track .run::before, .track .Review::before, .track .Reject::before, .track .Stop::before
+    {background: light-dark(#2e7d4f, #4fae78);}
+.track i {position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+    margin: 0 auto 8px; border-radius: 50%; font-style: normal; font-size: 13px; font-weight: 600; box-sizing: border-box;
+    background: light-dark(#ffffff, #10171f); border: 2px solid light-dark(#c3cdd8, #465668); color: light-dark(#56657a, #a3b1c0);}
+.track b {display: block; font-weight: 600;}
+.track .wait b {font-weight: 400; color: light-dark(#56657a, #a3b1c0);}
+.track span {font-size: 13px; color: light-dark(#56657a, #a3b1c0);}
+.track .Pass i {background: #2e7d4f; border-color: #2e7d4f; color: #fff;}
+.track .Review i {background: #a86f00; border-color: #a86f00; color: #fff;}
+.track .Reject i, .track .Stop i {background: #b3372f; border-color: #b3372f; color: #fff;}
+.track .run i {border-color: light-dark(#1d4e89, #6ea8e8); color: light-dark(#1d4e89, #8fbdf0);
+    box-shadow: 0 0 0 4px light-dark(#dfeaf6, #1f3248);}
+.track .Review span {color: light-dark(#7c5200, #f0c060);}
+.track .Reject span, .track .Stop span {color: light-dark(#942a23, #f39b94);}
+.track .run span {color: light-dark(#1d4e89, #8fbdf0);}
 .verdict {border-radius: 10px; padding: 18px 22px; margin-bottom: 14px;}
-.verdict h2 {padding: 0; margin: 0 0 6px; font-size: 26px;}
+.verdict h2 {padding: 0; margin: 0 0 6px; font-size: 26px; color: inherit;}
 .verdict ul {margin: 0; padding-left: 20px;} .verdict p {margin: 0;}
-.verdict.Pass {background: #eaf5ee; color: #184a2d;} .verdict.Pass h2 {color: #184a2d;}
-.verdict.Review {background: #fff4d9; color: #5f3f00;} .verdict.Review h2 {color: #5f3f00;}
-.verdict.Reject {background: #fbe6e4; color: #7a211b;} .verdict.Reject h2 {color: #7a211b;}
-.brand {font-size: 30px; font-weight: 700; color: #1d4e89; line-height: 1.15; margin-bottom: 4px;}
+.verdict.Pass {background: light-dark(#eaf5ee, #16301f); color: light-dark(#184a2d, #b9e6ca);}
+.verdict.Review {background: light-dark(#fff4d9, #372a0c); color: light-dark(#5f3f00, #f6dc9c);}
+.verdict.Reject {background: light-dark(#fbe6e4, #3b1b18); color: light-dark(#7a211b, #f7c4bf);}
+.brand {font-size: 24px; font-weight: 700; line-height: 1.15; margin-bottom: 10px;}
 .compare {width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 15px;}
-.compare th, .compare td {text-align: left; padding: 8px 10px; border: 0; border-bottom: 1px solid #d9e0e8;}
-.compare thead th {color: #56657a; font-weight: 400;} .compare tbody th {font-weight: 400; color: #56657a; white-space: nowrap;}
-.compare .diff th, .compare .diff td {background: #fff4d9; color: #5f3f00; font-weight: 600;}
-@media (max-width: 760px) {.track {grid-template-columns: repeat(2, 1fr);}}
+.compare th, .compare td {text-align: left; padding: 8px 10px; border: 0; border-bottom: 1px solid light-dark(#d9e0e8, #2c3947);}
+.compare thead th {color: light-dark(#56657a, #a3b1c0); font-weight: 400;}
+.compare tbody th {font-weight: 400; color: light-dark(#56657a, #a3b1c0); white-space: nowrap;}
+.compare .diff th, .compare .diff td {background: light-dark(#fff4d9, #372a0c); color: light-dark(#5f3f00, #f6dc9c); font-weight: 600;}
+@media (max-width: 760px) {
+    .track {display: block;}
+    .track .step {display: flex; align-items: center; gap: 12px; text-align: left; padding-bottom: 14px;}
+    .track .step::before {top: -14px; left: 14px; right: auto; width: 2px; height: 14px;}
+    .track i {margin: 0;}
+    .track span {margin-left: auto;}
+}
 </style>""", unsafe_allow_html=True)
+
+
+# Light/dark button. Streamlit keeps each visitor's theme in their own browser, so the button
+# saves the other theme there and reloads the page. The address bar remembers the page and case.
+theme_button = st.components.v2.component(
+    "theme_button",
+    html='<button type="button"></button>',
+    css="""
+    button {display: block; margin-left: auto; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer;
+        white-space: nowrap; color: var(--st-text-color); background: var(--st-background-color);
+        border: 1px solid var(--st-border-color); border-radius: 8px;}
+    button:hover, button:focus-visible {border-color: var(--st-primary-color); outline: none;}
+    """,
+    js="""
+    export default function ({ parentElement }) {
+        const button = parentElement.querySelector("button")
+        const app = document.querySelector(".stApp")
+        const isDark = () => getComputedStyle(app).colorScheme === "dark"
+        const label = () => { button.textContent = isDark() ? "\\u2600 Light theme" : "\\u263E Dark theme" }
+        label()
+        button.onclick = () => {
+            localStorage.setItem(`stActiveTheme-${location.pathname}-v2`, JSON.stringify(isDark() ? "Light" : "Dark"))
+            location.reload()
+        }
+    }
+    """,
+)
 
 
 def api_key():
@@ -53,10 +102,10 @@ def api_key():
 
 def track(states):
     cells = ""
-    for step in STEPS:
+    for number, step in enumerate(STEPS, 1):
         state = states.get(step, "wait")
-        cells += (f'<div class="{state}"><b>{step}</b>'
-                  f'<span>{MARK.get(state, "")} {WORD[state]}</span></div>')
+        cells += (f'<div class="step {state}"><i>{MARK.get(state, number)}</i><b>{step}</b>'
+                  f'<span>{WORD[state]}</span></div>')
     return f'<div class="track">{cells}</div>'
 
 
@@ -195,25 +244,27 @@ def process(name, data, use_saved):
 
 
 def forget():
-    st.session_state.pop("last", None)
+    st.query_params.pop("case", None)
 
 
 runs = store.all_runs()
 waiting = [r for r in runs if r["status"] == "Waiting for review"]
 
+st.logo(str(LOGO), size="large")
 with st.sidebar:
     st.markdown('<div class="brand">Invoice Desk</div>', unsafe_allow_html=True)
-    st.caption("AI reads the invoice. Fixed rules make the decision. A person settles anything unclear.")
-    page = st.radio("Go to", PAGES, label_visibility="collapsed")
+    page = st.radio("Go to", PAGES, label_visibility="collapsed", key="page", bind="query-params")
     st.divider()
     st.metric("Waiting for review", len(waiting))
-    st.caption(f"PO limit: {engine.TOLERANCE:.1%} above or below")
 
-st.markdown(f"# {page}")
+title, corner = st.columns([4, 1], vertical_alignment="center")
+title.markdown(f"# {page}")
+with corner:
+    theme_button()
 
 if page == PAGES[0]:
     how = st.segmented_control("Invoice source", ["Use a sample", "Upload a PDF"], default="Use a sample",
-                               label_visibility="collapsed", on_change=forget)
+                               label_visibility="collapsed", on_change=forget, key="source", bind="query-params")
     name = data = None
     pick_col, button_col = st.columns([5, 1], vertical_alignment="bottom")
     with pick_col:
@@ -222,27 +273,23 @@ if page == PAGES[0]:
             if up:
                 name, data = up.name, up.getvalue()
         else:
-            pick = st.selectbox("Sample invoice", sorted(SAMPLES.glob("*.pdf")),
-                                format_func=lambda p: p.stem, on_change=forget)
+            pick = st.selectbox("Sample invoice", sorted(p.stem for p in SAMPLES.glob("*.pdf")),
+                                on_change=forget, key="sample", bind="query-params")
             if pick:
-                name, data = pick.name, pick.read_bytes()
+                name = f"{pick}.pdf"
+                data = (SAMPLES / name).read_bytes()
     go = button_col.button("Run", type="primary", disabled=data is None, width="stretch")
     use_saved = st.toggle("Use saved reading (backup if Gemini is unavailable, samples only)")
     if go:
         forget()
         case = process(name, data, use_saved)
         if case:
-            st.session_state.last = case
+            st.query_params["case"] = str(case)
             st.rerun()
     else:
-        last = next((r for r in runs if r["id"] == st.session_state.get("last")), None)
+        last = next((r for r in runs if str(r["id"]) == st.query_params.get("case")), None)
         if last:
             show_run(last)
-        elif data:
-            st.markdown(track({}), unsafe_allow_html=True)
-            shown = reader.picture(data)
-            if shown:
-                st.image(shown, width=520, caption="Preview. Click Run to process this invoice.")
 
 elif page == PAGES[1]:
     if not waiting:
@@ -279,7 +326,7 @@ else:
         stops = {s: sum(c["status"] != "Pass" for r in runs for c in r["checks"] if c["check"] == s)
                  for s in STEPS[2:6]}
         st.bar_chart({"Check": list(stops), "Invoices": list(stops.values())}, x="Check", y="Invoices",
-                     horizontal=True, height=210, color="#1d4e89", x_label="", y_label="", sort=False)
+                     horizontal=True, height=210, color="#3f7fc4", x_label="", y_label="", sort=False)
         st.markdown("##### All invoices")
         st.dataframe([{"Case": r["id"], "Vendor": r["invoice"].get("vendor_name"),
                        "Invoice": r["invoice"].get("invoice_number"), "PO": r["po_number"],
